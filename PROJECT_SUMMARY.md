@@ -103,7 +103,7 @@ Weekday,Minchah:     Ashrei
 | פלג המנחה | `plagHaMincha` |
 | שקיעה | `sunset` |
 | צאת הכוכבים | `sunset + 18 דקות` |
-| הדלקת נרות | Hebcal candles API `b=18&m=42` |
+| הדלקת נרות | Hebcal candles API `b=20` (Jerusalem 40), `m=42` |
 | הבדלה | Hebcal havdalah API `m=42` |
 
 ---

@@ -21,6 +21,13 @@ const CITIES = {
   tiberias:    { name: 'טבריה',      lat: 32.7933, lon: 35.5311, elev: -210},
 };
 
+// Candle lighting: 20 min before sunset in Israeli cities, 40 in Jerusalem (hebcal `b=`).
+function candleMinutes() {
+  const j = CITIES.jerusalem;
+  const nearJerusalem = Math.hypot((userLat - j.lat) * 111, (userLon - j.lon) * 94) < 15;
+  return (appState.cityKey === 'jerusalem' || nearJerusalem) ? 40 : 20;
+}
+
 function setCity(cityKey) {
   if (cityKey === 'gps') {
     console.log('[Location] GPS selected, requesting...');
@@ -196,7 +203,7 @@ async function loadZmanim(ds) {
 
     // candle lighting
     const evData = await fetchWithDelay(
-      `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&nx=on&start=${ds}&end=${ds}&c=on&geo=pos&latitude=${userLat.toFixed(6)}&longitude=${userLon.toFixed(6)}&elevation=${elev}&tzid=Asia/Jerusalem&i=1&b=18&m=42`, 400
+      `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&nx=on&start=${ds}&end=${ds}&c=on&geo=pos&latitude=${userLat.toFixed(6)}&longitude=${userLon.toFixed(6)}&elevation=${elev}&tzid=Asia/Jerusalem&i=1&b=${candleMinutes()}&m=42`, 400
     );
     const candles  = (evData?.items || []).find(e => e.category === 'candles');
     const havdalah = (evData?.items || []).find(e => e.category === 'havdalah');
@@ -252,7 +259,7 @@ async function loadEvents(ds) {
       try {
         const elev = Math.max(0, userElev || 0);
         const fastData = await fetchWithDelay(
-          `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&nx=on&mf=on&ss=on&start=${ds}&end=${ds}&c=on&geo=pos&latitude=${userLat.toFixed(6)}&longitude=${userLon.toFixed(6)}&elevation=${elev}&tzid=Asia/Jerusalem&i=1&b=18&m=42`, 300
+          `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&nx=on&mf=on&ss=on&start=${ds}&end=${ds}&c=on&geo=pos&latitude=${userLat.toFixed(6)}&longitude=${userLon.toFixed(6)}&elevation=${elev}&tzid=Asia/Jerusalem&i=1&b=${candleMinutes()}&m=42`, 300
         );
         const fastItems = fastData?.items || [];
         const fastBegin = fastItems.find(e => /fast.begins|begins/i.test(e.title));

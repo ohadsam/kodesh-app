@@ -1,5 +1,5 @@
 # Kodesh App – Agent Memory File
-**Last updated:** v5.146 (Nov 24, 2026)
+**Last updated:** v5.147 (Dec 11, 2026)
 **URL:** https://ohadsam.github.io/kodesh-app/
 **Stack:** Vanilla JS PWA, GitHub Pages, RTL Hebrew, Sefaria API + Hebcal API
 **Owner:** Ohad (Full Stack Team Lead, Petah Tikva)
@@ -577,7 +577,7 @@ fallback `caches.match` finds nothing, so a cold start with no network cannot lo
 fonts, Sefaria/Hebcal responses (SW) and the IndexedDB text/audio cache survive offline. Precaching the shell
 would fix it (version-keyed cache, bump = refresh) – a separate, risky change since pushing to main is the deploy.
 
-### ✅/ℹ️ תיקון קוראים – recorded reading (verified v5.146; single style, Ashkenazi only)
+### ✅/ℹ️ תיקון קוראים – recorded reading (verified v5.147; single style, Ashkenazi only)
 Verified Nov 2026 by probing from GitHub Actions (the sandbox cannot reach sefaria.org; `.github/workflows` probe
 was temporary): `/api/related/<ref>` returns `media[]` = `{media_url, source:"PocketTorah", start_time, end_time,
 anchorRef, license:"CC-BY-SA", source_site, description("…Avery-Binder style.")}`. `media_url` is ONE mp3 per ALIYA
@@ -705,7 +705,10 @@ Backed up in git; to reuse in another project copy the folder to `<project>/.cla
 
 ## Recently Fixed
 
-### v5.146 (Nov 24, 2026) – recorded reading rebuilt on Sefaria's real data model; Hebcal leyning keys; Order of Prayer
+### v5.147 (Dec 11, 2026) – candle lighting 20 min (Jerusalem 40)
+- ✅ `js/calendar.js` `candleMinutes()` feeds Hebcal `b=`: 20 in Israeli cities, 40 in/near Jerusalem (was fixed 18). Tzeit stays sunset+18 (unrelated). Root-level `calendar.js` is a stale legacy copy and was not touched.
+
+### v5.147 (Nov 24, 2026) – recorded reading rebuilt on Sefaria's real data model; Hebcal leyning keys; Order of Prayer
 - ✅ **Audio model was wrong** (v5.142–5.145 assumed one clip per verse): Sefaria gives one file per aliya + a
   start/end slice per verse, so every verse would have played the whole aliya. `js/tikkun-audio.js` now plays slices
   of the one file (`_tkBoundary` every 40 ms, same-file seeks = gapless, file fetched/cached once, durations from the
@@ -787,7 +790,7 @@ Backed up in git; to reuse in another project copy the folder to `<project>/.cla
   marks of another (checked: it falls back for the whole cluster). So the mark outlines of Keter YG (same
   Culmus GPL-2 + font exception) are attached to the Stam letters with a generated GPOS table → "Itim Stam
   Ashkenaz/Sefarad" (woff2, ~10 KB each). Licence files in `fonts/`; SW precaches them.
-- ✅ **Recorded reading (🎧)** – verified live via GitHub Actions probes (v5.146): one style only (PocketTorah, Ashkenazi), per-aliya mp3 + start/end slices.
+- ✅ **Recorded reading (🎧)** – verified live via GitHub Actions probes (v5.147): one style only (PocketTorah, Ashkenazi), per-aliya mp3 + start/end slices.
 - Tests: `Tests/test_parasha_aliyot.py` (4), `Tests/test_tikkun.py` (21), `Tests/browser/tikkun.js` (62,
   Playwright, mocked Sefaria, both themes).
 
