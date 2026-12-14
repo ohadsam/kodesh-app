@@ -70,6 +70,7 @@ js/app.js           → showTab, loadTab, navigation
 js/calendar.js      → Hebrew dates, zmanim, events
 js/content.js       → Parasha, Daf Yomi, Mishna, Rambam
 js/tehilim.js       → Tehilim by day
+js/tanach-data.js + js/tanach.js → תנ״ך tab (loads after rambam-books.js)
 js/tikkun.js        → תיקון קוראים view (Torah-scroll font + layers) + js/taamim-data.js
 js/search.js        → Global search (🔍 top bar) + js/search-data.js vocabulary
 js/autoscroll.js    → Auto-scroll: ▶ button on long pages + toolbar (init from init.js, hook in showTab)
@@ -181,6 +182,18 @@ Manual network probe (not run by test_runner): daily calendars, structure/Hebrew
 | js/tikkun-audio.js: `tikkunParseMedia` (start/end slices), `tikkunChunkRefs`, `_tkFetchRelated`, `_tkBoundary`, `tikkunLocate/Total/Abs/DurAt/FmtTime`, `tikkunRefHe`, `tikkunJumpItems/Filter` (pure); `_tkClipList`, `_tkClipSrc`, `_tkWarm`, `_tkStart`, `_tkPlayAt`, `tikkunAudioToggle/Pause/Resume/Stop/SetRate/ToggleSync`, `_tkSyncTick`, `tikkunSeekPreview/Commit`, `tikkunJump*`, `tikkunAudioCapture/RestoreAudio` | Recorded reading: Sefaria PocketTorah, one mp3 per aliya, verse = start/end slice (verified v5.146) |
 | `TAAMIM_DISJUNCTIVE/CONJUNCTIVE/OTHER`, `taamimSign` | taamim-data.js: names, code points, position, notes |
 | `fonts/ItimStam{Ashkenaz,Sefarad}.{woff2,ttf}` | Built by `tools/build_stam_pointed.py` from Culmus fonts (see fonts/README.md) |
+
+### js/tanach-data.js + js/tanach.js (תנ״ך tab)
+| Function | Description |
+|---|---|
+| `TANACH_BOOKS`, `TANACH_COMMENTARIES`, `TANACH_ARAMAIC`, `TANACH_SECTIONS` | 39 books `{en, he, sec, ch:[verses per chapter], c:[commentary ids], intro:{id:[nodes]}}` (929 chapters), 14 commentaries `{id,en,he}`, Aramaic ranges with a Hebrew translation, torah/neviim/ketuvim |
+| `tanachBook`, `tanachRef`, `tanachCommRef` (`"<C> on <Book> c:1-N"`), `tanachIntroRef`, `tanachDoneKey`, `tanachPosition`, `tanachNeighbor`, `tanachParseRef`, `tanachPickComms`, `tanachCommLabel`, `tanachIntros`, `tanachAramaic` | Pure lookups / navigation across books / defaults |
+| `tanachCleanVerse`, `tanachCleanComm`, `tanachAlignComm`, `tanachV3Verses` | Verse + commentary cleaning (big/small letters, ketiv/qere, petucha marks, no scripts) and placement of `he[verse][comment]` on verses |
+| `tanachScopePath`, `tanachSearchBody`, `tanachSearchHits` | Sefaria search request + one-hit-per-verse parsing |
+| `loadTanachTab`, `setTanachMode`, `tnOpen`, `tnStep`, `tnGoto`, `tnSetView`, `tnToggleComm`, `tnToggle` | Entry point (app.js `loadTab`), mode (daily/books/search), navigation, commentary/intro/translation toggles |
+| `_tnModel`, `_tnLoadComm`, `_tnLoadTrans`, `_tnLoadExtras`, `_tnPaint`, `_tnShowChapter`, `_tnShowBook`, `_tnFillSection` | Cached per-chapter models (text + commentaries + translation), progressive rendering, lazy whole-book |
+| `tnFind`, `tnFindStep`, `tnSearch`, `tnOpenResult`, `tnLoadIntro`, `tnCapture`, `tnRestore` | Find in chapter, full-text search, lazy introductions, bookmark hooks |
+HTML ids: `page-tanach`, `tn-title/subtitle/mode/ui/status/content/bottom`, `done-tanach`; state `appState.tanach`; cache tab `tanach`.
 
 ### js/rambam-data.js + js/rambam-books.js (ספרי הרמב"ם sub-tab)
 | Function | Description |

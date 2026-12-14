@@ -1,5 +1,5 @@
 # Kodesh App – Agent Memory File
-**Last updated:** v5.147 (Dec 11, 2026)
+**Last updated:** v5.148 (Dec 11, 2026)
 **URL:** https://ohadsam.github.io/kodesh-app/
 **Stack:** Vanilla JS PWA, GitHub Pages, RTL Hebrew, Sefaria API + Hebcal API
 **Owner:** Ohad (Full Stack Team Lead, Petah Tikva)
@@ -41,6 +41,9 @@ js/
   utils.js        – APP_VERSION, state, dates, buildParagraphs, cleanSefariaHtml, logs
   settings.js     – ALL_TABS, tab visibility, reminders (including omer), nuclearReset
   app.js          – showTab, loadTab, changeDay, loadHebrewDate, initTabScrollSync
+  tanach-data.js  – תנ״ך tab data: 39 books/929 chapters (verse counts), 14 commentaries and which book has which,
+                    commentators' introductions, Aramaic→Hebrew table + pure helpers (refs, neighbours, placement, search)
+  tanach.js       – תנ״ך tab: daily (929) / all books / full-text search; commentary under the verse; whole book on one scroll
   tehilim.js      – initTehilim, loadTehilim, scrollTehilimTop,
                     hebrewToNumber, parseTehilimSearch, searchTehilimChapter,
                     TEHILIM_SCHEDULE, CHAPTER_TO_DAY, getTehilimNavInfo
@@ -571,6 +574,12 @@ v5.124 specifically so both Sukkot items sit in the same place).
 
 ## Known Issues / Open Items
 
+### 🟡 תנ״ך tab – Rashi on Chronicles / Ezra / Nehemiah (v5.148)
+Sefaria files "Rashi on I/II Chronicles, Ezra, Nehemiah" under Rashi's name; these are traditionally *attributed* to Rashi (not his own).
+The tab labels them "רש"י (מיוחס)" (`TANACH_RASHI_ATTRIBUTED`). TODO: verify source / confirm the wording with a rabbi.
+Not provided by Sefaria (so not shown): chapter-level explanations; Rashi-like commentary on every book is whatever the index has (see `TANACH_BOOKS[].c`).
+Metzudat David/Zion do not exist on the Torah, Ruth, Lamentations, Esther (per Sefaria).
+
 ### ℹ️ Offline note (v5.143, existing behaviour, not changed)
 `sw.js` never stores the app shell (index.html / js / css): same-origin requests are network-first and the
 fallback `caches.match` finds nothing, so a cold start with no network cannot load the page itself. Only the
@@ -704,6 +713,28 @@ Backed up in git; to reuse in another project copy the folder to `<project>/.cla
 `~/.claude/skills/`. Update the catalog whenever a ref is added/verified (CLAUDE.md §1).
 
 ## Recently Fixed
+
+### v5.148 (Dec 14, 2026) – NEW TAB "תנ״ך" (all 39 books, commentaries, whole-book view, search)
+- ✅ `js/tanach-data.js` + `js/tanach.js` (+ `.tn-*` CSS, reusing the `.rb-*` controls): modes **daily** (Sefaria's 929 calendar item,
+  follows the date navigation), **all books** (select + chapter chips + prev/next across books; "הספר כולו" = every chapter on one scroll,
+  loaded lazily with an IntersectionObserver) and **search**. Default visible; hidden via Settings → tabs (`ALL_TABS.tanach`).
+- ✅ Commentary under the verse it explains, same idea as the parasha's Rashi: 14 commentaries, only those Sefaria has on the book
+  (chips; choice remembered per book, the last choice follows to new books; turning off the last one really shows none).
+  **Verified from GitHub Actions (Dec 2026, probe branch, deleted):** a RANGE ref `"<Comm> on <Book> c:1-N"` returns `he[verse][comment]`
+  (Steinsaltz: one string per verse), `sections = [c,1]`; the bare chapter ref `Rashi on Isaiah 1` returns ONLY verse 1's comments.
+  `/api/texts/Isaiah` (bare book) returns ONLY chapter 1 → whole book = chapter by chapter. `v2/index/<any name>` answers 200 for any fuzzy
+  name (compare `title`). Availability (which commentary on which book) was measured by non-empty text on chapter 1/middle/last.
+- ✅ Aramaic: Daniel 2:4–7:28, Ezra 4:8–6:18 and 7:11–26 get a Hebrew translation (Rabbi Dan Be'eri, 2004) via the **v3** text API
+  `?version=hebrew|<exact title>&return_format=text_only` (the classic `vhe=` param works but echoes a wrong `versionTitle`). Jer 10:11 / Gen 31:47
+  have none (Steinsaltz explains them). Gordon's 1933 Hebrew translation exists on Sefaria but is a Haskalah-era edition – NOT used (Orthodox sources policy).
+- ✅ Introductions: only the commentators' OWN introductions (real `Introduction`/`Foreword`/`Prelude` nodes of the commentary index, 36 pairs, e.g.
+  Ramban/Sforno/Kli Yakar/Or HaChaim on Genesis, Malbim/Abarbanel on Isaiah), collapsed + lazy. Sefaria's `heDesc` book blurbs were **rejected**: they
+  are encyclopedic and use academic framing ("לפני הספירה", Chronicles "תוספות והסברים חלופיים"). No chapter-level explanations exist in Sefaria → none shown.
+- ✅ Search: `POST /api/search-wrapper/es8` (CORS `*`), body built by `tanachSearchBody` (lemma field by default, `exact` on request, `filters:["Tanakh/<Torah|Prophets|Writings>/<Book>"]`
+  verified for all 39 books); Sefaria returns one hit per Hebrew edition → de-duplicated by ref. Also: global search (🔍) knows every book (+chapter), bookmarks adapter, IndexedDB tab `tanach` (80 MB).
+- ✅ First live CI run (Actions, full): 929/929 chapters match the verse counts, 292/292 (book, commentary) pairs have text, 36/36 intros, Aramaic table exact, 39/39 search paths, 929 item ok.
+- ✅ Tests: `Tests/test_tanach.py` (44 offline), `Tests/browser/tanach.js` (115 Playwright checks, mocked with the real shapes), `Tests/test_api_tanach.py` +
+  `.github/workflows/tanach-api-check.yml` (live: every chapter's verse count, every commentary/intro/Aramaic range, search paths, 929 item; on push, weekly, manual).
 
 ### v5.147 (Dec 11, 2026) – candle lighting 20 min (Jerusalem 40)
 - ✅ `js/calendar.js` `candleMinutes()` feeds Hebcal `b=`: 20 in Israeli cities, 40 in/near Jerusalem (was fixed 18). Tzeit stays sunset+18 (unrelated). Root-level `calendar.js` is a stale legacy copy and was not touched.

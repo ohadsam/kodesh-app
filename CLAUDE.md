@@ -203,6 +203,13 @@ Then confirm: `grep -c "5\.110" index.html js/utils.js sw.js` → 20, 1, 1.
   before either "fixing the code to satisfy it" or writing it off as a network
   artifact.
 
+- **Tanakh commentary needs a RANGE ref.** `Rashi on Isaiah 1` (bare chapter) returns only verse 1's comments; use
+  `"<Comm> on <Book> c:1-N"` (N from `TANACH_BOOKS[].ch`) → `he[verse][comment]`. `texts/Isaiah` (bare book) returns only chapter 1.
+  `v2/index/<name>` answers 200 for ANY fuzzy name – compare the returned `title`. Never trust a ref you have not run through
+  `Tests/test_api_tanach.py` (CI) – the sandbox cannot reach Sefaria; verify through GitHub Actions (see AGENT.md v5.148).
+- **Sefaria's `heDesc` blurbs and Gordon's 1933 translation are not Orthodox-safe** (academic framing) – the תנ״ך tab deliberately uses only
+  the commentators' own introductions and Rabbi Be'eri's Aramaic translation.
+
 ## Quick Reference
 
 | Task | File |

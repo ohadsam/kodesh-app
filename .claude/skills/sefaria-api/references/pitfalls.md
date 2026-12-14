@@ -13,4 +13,5 @@
 11. **Empty Hebrew with HTTP 200** happens for English-only works. Treat as failure with a clear message.
 12. **Don't cache** calendar/Hebcal responses persistently; cache only non-empty text.
 13. **Day-of-year modulo schedules** repeat quickly and jump every Jan 1 – use a continuous day number.
+15. **Tanakh commentary (verified Dec 2026 via GitHub Actions)**: `"<Comm> on <Book> c:1-N"` returns `he[verse][comment]` (Steinsaltz: one string per verse), `sections=[c,1]`; the bare chapter ref returns only verse 1; `texts/<Book>` (no chapter) returns only chapter 1. `v2/index/<fuzzy>` returns 200 for any name (check `title`). `/api/search-wrapper/es8` (POST, CORS `*`) returns one hit per Hebrew edition – dedupe by `_source.ref`; filter path `Tanakh/<Torah|Prophets|Writings>/<Book>`. Aramaic→Hebrew: v3 `version=hebrew|Biblical Aramaic into Hebrew, Rabbi Dan Be'eri, 2004`. Book `heDesc` texts are not Orthodox-safe.
 14. Siddur seasonal text: Sefaria marks winter/summer alternatives with `<small>בחורף</small>` – convert to markers before rendering.

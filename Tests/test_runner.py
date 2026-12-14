@@ -109,6 +109,8 @@ if __name__ == '__main__':
         'test_rambam_books',
         'test_parasha_aliyot',
         'test_tikkun',
+        'test_tanach',
+        'test_api_tanach',
         'test_zmanim',
         'test_parasha',
     ]
