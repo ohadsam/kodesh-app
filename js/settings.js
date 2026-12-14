@@ -10,6 +10,7 @@ const ALL_TABS = [
   { id: 'daf',      label: '📚 דף יומי (בבלי)'                },
   { id: 'mishna',   label: '⚖️ משנה יומי'                     },
   { id: '929',      label: '✡️ 929 – תנ"ך יומי'               },
+  { id: 'tanach',   label: '📘 תנ"ך – כל הספרים, פירושים וחיפוש' },
   { id: 'parasha',  label: '📜 פרשת השבוע'                    },
   { id: 'igeret',   label: '✉️ אגרת הרמב"ן'                   },
   { id: 'tefilot',  label: '🤲 תפילות נוספות'                  },

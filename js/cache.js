@@ -24,9 +24,10 @@ const CACHE_TABS = [
   { id: 'tehilim', name: 'תהילים' },
   { id: 'lashon', name: 'שמירת הלשון' },
   { id: 'rambam', name: 'ספרי הרמב"ם' },
+  { id: 'tanach', name: 'תנ"ך ופירושים' },
   { id: 'tikkun', name: 'הקראות תיקון קוראים' },
 ];
-const CACHE_TAB_MAX_BYTES = { tikkun: 120 * 1024 * 1024 };   // audio is big: the oldest clips are dropped past this
+const CACHE_TAB_MAX_BYTES = { tikkun: 120 * 1024 * 1024, tanach: 80 * 1024 * 1024 };   // audio is big: the oldest clips are dropped past this
 
 let _cacheDbPromise = null;
 

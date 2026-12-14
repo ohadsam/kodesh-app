@@ -249,6 +249,15 @@ const BM_ADAPTERS = {
       : [_bmNorm((_bmEl('rambam-subtitle') || {}).textContent)]).concat(s.view !== 'text' ? ['עם פירוש'] : []).filter(Boolean).join(' · '),
   },
 
+  tanach: {
+    root: () => _bmEl('tn-content'),
+    capture: () => tnCapture(),
+    same: (a, b) => !!a && !!b && a.mode === b.mode && a.book === b.book && a.ch === b.ch && (a.mode === 'daily' ? a.date === b.date : a.view === b.view),
+    idle: _bmNotLoading('tn-content'),
+    restore: s => tnRestore(s),
+    describe: s => `${(tanachBook(s.book) || {}).he || 'תנ"ך'} · ${s.view === 'book' ? 'הספר כולו' : 'פרק ' + s.ch}`,
+  },
+
   tefilot: {
     root: () => _bmEl('tefila-content'),
     capture: () => ({ key: currentTefila }),

@@ -826,6 +826,39 @@ body.bm-pressing, body.bm-pressing * {
 mark.rb-hit { background: rgba(201,165,74,.32); color: inherit; border-radius: 3px; padding: 0 1px; }
 mark.rb-hit.rb-hit-on { background: var(--gold); color: #000; }
 
+/* ── תנ״ך tab (js/tanach.js) – shares the rb-* controls with the Rambam tab ── */
+.tn-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 8px; }
+.tn-ctl-l { font-size: 11px; color: var(--muted); }
+.tn-dim { color: var(--muted); font-size: 12px; }
+.tn-bad { color: #e08a8a; font-size: 12px; }
+.tn-bad a, .tn-dim a { color: var(--gold); text-decoration: underline; cursor: pointer; }
+.tn-v { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(128,128,128,.14); }
+.tn-vt { font-family: 'Frank Ruhl Libre', serif; font-size: var(--font-size); line-height: 1.85; color: var(--cream); }
+.tn-vt .rb-num { margin-left: 6px; }
+.tn-c { margin-top: 6px; padding: 6px 10px; border-right: 2px solid var(--tn-a, var(--gold-dim)); border-radius: 0 6px 6px 0; background: rgba(128,128,128,.07); }
+.tn-cl { font-size: 10px; font-weight: 700; color: var(--tn-a, var(--gold)); margin-bottom: 2px; font-family: 'Heebo', sans-serif; }
+.tn-ce { font-family: 'Frank Ruhl Libre', serif; font-size: calc(var(--font-size) * .88); line-height: 1.7; color: var(--text); }
+.tn-ce + .tn-ce { margin-top: 4px; }
+.tn-ce b { color: var(--cream); }
+.tn-tr .tn-ce { font-style: italic; }
+.tn-kq-k { color: var(--muted); font-size: .85em; }
+.tn-par { display: inline-block; margin: 0 4px; padding: 0 4px; font-size: 10px; line-height: 15px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; vertical-align: middle; font-family: 'Heebo', sans-serif; }
+.tn-flash { animation: tnflash 2.2s ease-out; }
+@keyframes tnflash { 0%, 55% { background: rgba(201,165,74,.28); } 100% { background: transparent; } }
+.tn-chap + .tn-chap { margin-top: 18px; }
+.tn-chh { position: sticky; top: 0; z-index: 2; padding: 6px 4px; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--gold); background: var(--card); border-bottom: 1px solid var(--gold-dim); font-family: 'Heebo', sans-serif; }
+.tn-intro, .tn-intro-i { margin: 0 0 10px; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; background: rgba(201,165,74,.05); }
+.tn-intro > summary, .tn-intro-i > summary { cursor: pointer; color: var(--gold); font-size: 13px; font-family: 'Heebo', sans-serif; }
+.tn-intro-i { margin: 8px 0 0; background: transparent; }
+.tn-intro-b { margin-top: 8px; max-height: 60vh; overflow-y: auto; font-family: 'Frank Ruhl Libre', serif; font-size: calc(var(--font-size) * .9); line-height: 1.75; color: var(--text); }
+.tn-intro-b p { margin: 0 0 8px; }
+.tn-res { padding: 9px 4px 10px; border-bottom: 1px solid rgba(128,128,128,.16); cursor: pointer; }
+.tn-res:active, .tn-res:hover { background: rgba(201,165,74,.1); }
+.tn-res-ref { font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 2px; font-family: 'Heebo', sans-serif; }
+.tn-res-txt { font-family: 'Frank Ruhl Libre', serif; font-size: calc(var(--font-size) * .92); line-height: 1.7; color: var(--cream); }
+.tn-res-txt b { color: var(--gold); background: rgba(201,165,74,.16); border-radius: 3px; padding: 0 1px; }
+
+
 /* ─── תיקון קוראים (Torah-scroll view) ───────────────── */
 @font-face { font-family: 'Itim Stam Ashkenaz'; src: url('fonts/ItimStamAshkenaz.woff2') format('woff2'), url('fonts/ItimStamAshkenaz.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: 'Itim Stam Sefarad'; src: url('fonts/ItimStamSefarad.woff2') format('woff2'), url('fonts/ItimStamSefarad.ttf') format('truetype'); font-display: swap; }

@@ -193,6 +193,7 @@ function srBuildIndex() {
     idx.push(_srEntry('mishna', { id: 'mishna:' + t.name, title: 'משנה – מסכת ' + t.he, icon: '⚖️', tag: 'משנה', tabKey: 'mishna', kw: ['משנה', 'משניות'], sub: 'עיון בפרק ובמשנה', go: { kind: 'mishna', tractate: t.name, he: t.he } }));
   });
   _srRambamEntries().forEach(e => idx.push(e));
+  _srTanachEntries().forEach(e => idx.push(e));
   SEARCH_SETTINGS.forEach(s => idx.push(_srEntry('setting', { id: 'set:' + s.id, title: 'הגדרות · ' + s.title, icon: '⚙️', tag: 'הגדרות', kw: s.kw.concat(['הגדרות']), go: { kind: 'setting', el: s.el } })));
   SEARCH_ACTIONS.forEach(a => idx.push(_srEntry('action', { id: 'act:' + a.id, title: a.title, icon: a.icon, tag: 'פעולה', kw: a.kw, go: { kind: 'action', action: a.id } })));
 
@@ -248,6 +249,30 @@ function _srBest(entries, words, allowNums, limit) {
 
 const _SR_AMUD = { 'עא': 'a', 'עב': 'b' };
 function _srNameOf(go) { return go.name || go.he || ''; }
+
+// ── Tanakh: every book (js/tanach-data.js), optional chapter ────────────
+let _SR_TN = null;
+function _srTanachEntries() {
+  if (_SR_TN) return _SR_TN;
+  _SR_TN = typeof TANACH_BOOKS === 'undefined' ? [] : TANACH_BOOKS.map(b => _srEntry('tanachbook', {
+    id: 'tn:' + b.slug, title: b.he, icon: '📘', tag: 'תנ"ך', tabKey: 'tanach', kw: ['תנ"ך', 'מקרא', b.en].concat(TANACH_ALIASES[b.en] || []),
+    sub: b.ch.length + ' פרקים', go: { kind: 'tanachbook', b: b.idx } }));
+  return _SR_TN;
+}
+function _srTanachResults(P, entries, limit) {
+  const stop = [srNormalize('תנ"ך'), srNormalize('תנך'), 'ספר', 'מקרא'];
+  const words = P.words.filter(w => !stop.includes(w));
+  if (!words.length) return [];
+  const cn = P.ctxNums;
+  return _srBest(entries, words, true, limit).map((x, i) => {
+    const b = TANACH_BOOKS[x.e.go.b], left = x.m.left.map(srHebNum).filter(n => n != null);
+    const ch = cn['פרק'] != null ? cn['פרק'] : left[0];
+    const go = { kind: 'tanachbook', b: b.idx };
+    let sub = b.ch.length + ' פרקים';
+    if (ch != null && ch >= 1 && ch <= b.ch.length) { go.ch = ch; sub = 'פרק ' + _srG(ch); }
+    return { kind: 'tanachbook', icon: '📘', tag: 'תנ"ך', toks: P.words, id: x.e.id + ':smart', title: b.he + (go.ch ? ' פרק ' + _srG(go.ch) : ''), sub, score: 74 + x.m.s - i + (go.ch ? 6 : 0), go };
+  });
+}
 
 // ── Rambam: every set of hilchot (js/rambam-data.js), optional chapter + Steinsaltz ───────
 let _SR_RB = null;
@@ -394,10 +419,11 @@ function srSearch(query, idx) {
 
   // 5b. Mishneh Torah: a set of hilchot (+ chapter, + Steinsaltz)
   _srRambamResults(P, idx.filter(e => e.kind === 'rambambook'), 3).forEach(r => res.push(r));
+  _srTanachResults(P, idx.filter(e => e.kind === 'tanachbook'), 3).forEach(r => res.push(r));
 
   // 6. everything else by plain text (all words must match)
   if (P.words.length) idx.forEach(e => {
-    if (['parasha', 'daf', 'mishna', 'emuna', 'rambambook'].includes(e.kind)) return;
+    if (['parasha', 'daf', 'mishna', 'emuna', 'rambambook', 'tanachbook'].includes(e.kind)) return;
     let s = _srScoreEntry(e, P.words);
     if (!s) return;
     if (P.hints.includes(e.tabKey)) s += 6;
@@ -591,6 +617,11 @@ async function searchGo(go, title) {
       case 'rambambook': {
         await _srOpenTab('rambam', token); if (stale()) return;
         await rbOpen(go.hil, go.ch || 1, go.view || _rbState.view);
+        break;
+      }
+      case 'tanachbook': {
+        await _srOpenTab('tanach', token); if (stale()) return;
+        await tnOpen(go.b, go.ch || 1, 'chapter');
         break;
       }
       case 'bookmark': await bookmarkGo(go.tab); break;
