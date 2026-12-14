@@ -110,7 +110,7 @@ const commEn = en => COMMS.find(c => c.en === en);
     ok(T + 'picking Genesis opens chapter 1 (31 verses); the last commentary choice (Steinsaltz) follows the reader to a book never opened before', await wait(page, () => document.querySelectorAll('#tn-content .tn-v').length === 31 && /שטיינזלץ/.test((document.querySelector('#tn-content .tn-cl') || {}).textContent || '')));
     ok(T + 'ketiv/qere is marked, a petucha/setuma mark would be a box (no raw markup leaks)', await page.evaluate(() => !!document.querySelector('#tn-content .tn-kq-k') && !/<span|mam-/.test(document.getElementById('tn-content').textContent)));
     await page.click('#tn-bottom .rb-btn-gold'); await page.waitForTimeout(900);
-    ok(T + '"mark as learned and continue" marks Genesis 1 and moves to chapter 2; the chip shows ✓', await page.evaluate(() => appState.done_tanach_Genesis_1 === true && _tn.ch === 2 && /✓/.test(document.querySelector('#tn-chips .rb-chip[data-ch="1"]').textContent)));
+    ok(T + '"mark as learned and continue" marks Genesis 1 and moves to chapter 2; the chip shows ✓', await page.evaluate(() => appState.done_tanach_Genesis_1 === true && _tn.ch === 2 && /✓/.test(document.querySelector('#tn-chips .rb-chip[data-tc="1"]').textContent)));
     await page.evaluate(() => tnOpen(tanachBook('Genesis').idx, 50));
     await page.waitForTimeout(500); await page.evaluate(() => tnStep(1));
     ok(T + 'next after Genesis 50 = Exodus 1 (across books)', await wait(page, () => _tn.book === 'Exodus' && _tn.ch === 1));

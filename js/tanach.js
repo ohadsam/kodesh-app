@@ -216,7 +216,7 @@ function _tnRefreshBook() {
 function _tnChips(b, ch) {
   return Array.from({ length: b.ch.length }, (_, i) => {
     const c = i + 1, on = c === ch && _tn.view === 'chapter', done = _tnIsDone(b, c);
-    return `<button type="button" class="rb-chip${on ? ' rb-chip-on' : ''}${done ? ' rb-chip-done' : ''}" data-ch="${c}" onclick="tnGoto(${c})" aria-label="פרק ${c}${done ? ' – נלמד' : ''}">${done ? '✓ ' : ''}${c}</button>`;
+    return `<button type="button" class="rb-chip${on ? ' rb-chip-on' : ''}${done ? ' rb-chip-done' : ''}" data-tc="${c}" onclick="tnGoto(${c})" aria-label="פרק ${c}${done ? ' – נלמד' : ''}">${done ? '✓ ' : ''}${c}</button>`;
   }).join('');
 }
 function _tnControlsHtml(b, ch) {
@@ -252,14 +252,14 @@ function _tnRenderUi() {
       <select id="tn-book" class="rb-select" onchange="tnPickBook(this.value)" aria-label="ספר">${TANACH_SECTIONS.map(s => `<optgroup label="${s.he}">${opt(s, b.idx)}</optgroup>`).join('')}</select>
       <select id="tn-view" class="rb-select" onchange="tnSetView(this.value)" aria-label="תצוגה"><option value="chapter" ${_tn.view === 'chapter' ? 'selected' : ''}>פרק בודד</option><option value="book" ${_tn.view === 'book' ? 'selected' : ''}>הספר כולו</option></select>
     </div>
-    <div class="rb-progress">${b.ch.length} פרקים · נלמדו ${dc}${_tn.view === 'book' ? ' · גלילה לאורך כל הספר' : ''}</div>
+    <div class="tn-prog">${b.ch.length} פרקים · נלמדו ${dc}${_tn.view === 'book' ? ' · גלילה לאורך כל הספר' : ''}</div>
     <div class="rb-chips" id="tn-chips">${_tnChips(b, ch)}</div>
     ${_tnControlsHtml(b, ch)}
     ${_tn.view === 'chapter' ? `<div class="rb-navrow">
       <button class="rb-btn" ${prev ? '' : 'disabled'} onclick="tnStep(-1)">${prev ? '→ ' + escapeHtml(lbl(prev)) : ''}</button>
       <span class="rb-pos">פרק ${ch} מתוך ${b.ch.length}</span>
       <button class="rb-btn" ${next ? '' : 'disabled'} onclick="tnStep(1)">${next ? escapeHtml(lbl(next)) + ' ←' : ''}</button></div>` + _tnFindHtml() : ''}`;
-  const on = ui.querySelector('.rb-chip-on[data-ch]'), row = _tnEl('tn-chips');
+  const on = ui.querySelector('.rb-chip-on[data-tc]'), row = _tnEl('tn-chips');
   if (on && row) { const r = row.getBoundingClientRect(), c = on.getBoundingClientRect(); row.scrollLeft += (c.left + c.width / 2) - (r.left + r.width / 2); }
 }
 function _tnRenderBottom() {
@@ -466,7 +466,7 @@ function _tnRenderSearchResults() {
   if (_tnS.err) { el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted)">⚠️ החיפוש נכשל: ${escapeHtml(_tnS.err)}<br><button class="rb-btn" style="margin-top:10px" onclick="tnSearch()">נסה שוב</button></div>`; return; }
   if (!_tnS.q) { el.innerHTML = '<div class="tn-dim" style="text-align:center;padding:20px">הקלידו מילה או ביטוי (ללא ניקוד) ובחרו היכן לחפש – בכל התנ"ך, בחלק ממנו או בספר אחד.</div>'; return; }
   if (!_tnS.results.length) { el.innerHTML = `<div class="tn-dim" style="text-align:center;padding:20px">לא נמצאו תוצאות עבור «${escapeHtml(_tnS.q)}»${_tn.exact ? ' – נסו חיפוש כולל הטיות' : ''}.</div>`; return; }
-  el.innerHTML = `<div class="rb-progress">${_tnS.results.length}${_tnS.more ? '+' : ''} פסוקים</div>` + _tnS.results.map((r, i) =>
+  el.innerHTML = `<div class="tn-prog">${_tnS.results.length}${_tnS.more ? '+' : ''} פסוקים</div>` + _tnS.results.map((r, i) =>
     `<div class="tn-res" onclick="tnOpenResult(${i})"><div class="tn-res-ref">${escapeHtml(r.heRef || tanachBook(r.b).he + ' ' + r.ch + ':' + r.v)}</div><div class="tn-res-txt">${r.html}</div></div>`).join('') +
     (_tnS.more ? `<div style="text-align:center;margin:10px"><button class="rb-btn" style="max-width:none" onclick="tnSearch(true)">${_tnS.loading ? '⏳ טוען…' : 'עוד תוצאות'}</button></div>` : '');
 }
