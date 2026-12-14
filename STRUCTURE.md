@@ -189,6 +189,7 @@ Manual network probe (not run by test_runner): daily calendars, structure/Hebrew
 | `TANACH_BOOKS`, `TANACH_COMMENTARIES`, `TANACH_ARAMAIC`, `TANACH_SECTIONS` | 39 books `{en, he, sec, ch:[verses per chapter], c:[commentary ids], intro:{id:[nodes]}}` (929 chapters), 14 commentaries `{id,en,he}`, Aramaic ranges with a Hebrew translation, torah/neviim/ketuvim |
 | `tanachBook`, `tanachRef`, `tanachCommRef` (`"<C> on <Book> c:1-N"`), `tanachIntroRef`, `tanachDoneKey`, `tanachPosition`, `tanachNeighbor`, `tanachParseRef`, `tanachPickComms`, `tanachCommLabel`, `tanachIntros`, `tanachAramaic` | Pure lookups / navigation across books / defaults |
 | `tanachCleanVerse`, `tanachCleanComm`, `tanachAlignComm`, `tanachV3Verses` | Verse + commentary cleaning (big/small letters, ketiv/qere, petucha marks, no scripts) and placement of `he[verse][comment]` on verses |
+| `tanachFromPosition` | n-th chapter (1..929) → {b, ch}; personal-track pointer (`_tn.seq`, `tnSeqJump/Step/Done`) |
 | `tanachScopePath`, `tanachSearchBody`, `tanachSearchHits` | Sefaria search request + one-hit-per-verse parsing |
 | `loadTanachTab`, `setTanachMode`, `tnOpen`, `tnStep`, `tnGoto`, `tnSetView`, `tnToggleComm`, `tnToggle` | Entry point (app.js `loadTab`), mode (daily/books/search), navigation, commentary/intro/translation toggles |
 | `_tnModel`, `_tnLoadComm`, `_tnLoadTrans`, `_tnLoadExtras`, `_tnPaint`, `_tnShowChapter`, `_tnShowBook`, `_tnFillSection` | Cached per-chapter models (text + commentaries + translation), progressive rendering, lazy whole-book |

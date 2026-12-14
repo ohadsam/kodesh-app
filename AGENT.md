@@ -1,5 +1,5 @@
 # Kodesh App – Agent Memory File
-**Last updated:** v5.148 (Dec 11, 2026)
+**Last updated:** v5.149 (Dec 11, 2026)
 **URL:** https://ohadsam.github.io/kodesh-app/
 **Stack:** Vanilla JS PWA, GitHub Pages, RTL Hebrew, Sefaria API + Hebcal API
 **Owner:** Ohad (Full Stack Team Lead, Petah Tikva)
@@ -713,6 +713,11 @@ Backed up in git; to reuse in another project copy the folder to `<project>/.cla
 `~/.claude/skills/`. Update the catalog whenever a ref is added/verified (CLAUDE.md §1).
 
 ## Recently Fixed
+
+### v5.149 (Dec 14, 2026) – תנ״ך: personal sequential track + "(929)" label
+- ✅ New mode `seq` ("➡️ מסלול אישי") in the תנ״ך tab: chapter n of 929 (`appState.tanach.seq`), advances only through "✓ סמן כנלמד והמשך" (or "דלג"); start point chosen by book+chapter selects. Its learned-marks use their OWN keys
+  (`done_tanach_seq_<Book>_<ch>`), separate from the daily (929 calendar) and books-mode marks. Pure helper `tanachFromPosition(pos)`; bookmarks adapter handles `mode:'seq'`.
+- ✅ The daily mode is labelled "(929)" (tab + title). Tests: test_tanach.py 45, browser tanach.js 127.
 
 ### v5.148 (Dec 14, 2026) – NEW TAB "תנ״ך" (all 39 books, commentaries, whole-book view, search)
 - ✅ `js/tanach-data.js` + `js/tanach.js` (+ `.tn-*` CSS, reusing the `.rb-*` controls): modes **daily** (Sefaria's 929 calendar item,

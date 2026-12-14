@@ -116,6 +116,13 @@ const tanachIntroRef = (cid, b, node) => `${tanachComm(cid).en} on ${b.en}, ${no
 const tanachDoneKey = (b, ch) => `${b.slug}_${ch}`;
 function tanachPosition(b, ch) { let n = 0; for (let i = 0; i < b.idx; i++) n += TANACH_BOOKS[i].ch.length; return n + ch; }   // 1..929, the "929" numbering
 
+// the n-th chapter of Tanakh (1..929, the "929" order) → {b, ch}; out of range is clamped
+function tanachFromPosition(pos) {
+  let n = Math.min(Math.max(parseInt(pos) || 1, 1), TANACH_TOTAL_CHAPTERS);
+  for (const b of TANACH_BOOKS) { if (n <= b.ch.length) return { b: b.idx, ch: n }; n -= b.ch.length; }
+  return { b: 0, ch: 1 };
+}
+
 // previous / next chapter, across books ({b, ch} or null at the very ends)
 function tanachNeighbor(bIdx, ch, delta) {
   let b = TANACH_BOOKS[bIdx], c = ch + delta;

@@ -252,10 +252,10 @@ const BM_ADAPTERS = {
   tanach: {
     root: () => _bmEl('tn-content'),
     capture: () => tnCapture(),
-    same: (a, b) => !!a && !!b && a.mode === b.mode && a.book === b.book && a.ch === b.ch && (a.mode === 'daily' ? a.date === b.date : a.view === b.view),
+    same: (a, b) => !!a && !!b && a.mode === b.mode && (a.mode === 'seq' ? a.pos === b.pos : a.book === b.book && a.ch === b.ch && (a.mode === 'daily' ? a.date === b.date : a.view === b.view)),
     idle: _bmNotLoading('tn-content'),
     restore: s => tnRestore(s),
-    describe: s => `${(tanachBook(s.book) || {}).he || 'תנ"ך'} · ${s.view === 'book' ? 'הספר כולו' : 'פרק ' + s.ch}`,
+    describe: s => { if (s.mode === 'seq') { const q = tanachFromPosition(s.pos); return `מסלול אישי · ${TANACH_BOOKS[q.b].he} פרק ${q.ch}`; } return `${(tanachBook(s.book) || {}).he || 'תנ"ך'} · ${s.view === 'book' ? 'הספר כולו' : 'פרק ' + s.ch}`; },
   },
 
   tefilot: {

@@ -1,4 +1,4 @@
-const APP_VERSION = '5.148';
+const APP_VERSION = '5.149';
 const CACHE = `kodesh-v${APP_VERSION}`;
 
 const FONT_URLS = [

@@ -13,7 +13,7 @@
 // read-markers: updateDoneButton('tanach', tanachDoneKey(b, ch)).
 // ═══════════════════════════════════════════════════════════════════════
 
-const _TN_DEFAULTS = { mode: 'daily', book: 'Genesis', ch: 1, view: 'chapter', comms: [], cb: {}, intro: true, trans: true, scope: 'all', exact: false };
+const _TN_DEFAULTS = { mode: 'daily', book: 'Genesis', ch: 1, view: 'chapter', comms: [], cb: {}, seq: 1, intro: true, trans: true, scope: 'all', exact: false };
 let _tn = Object.assign({}, _TN_DEFAULTS);
 let _tnDaily = null;                               // {b, ch} – today's chapter in the 929 cycle
 let _tnToken = 0;                                  // a newer navigation wins
@@ -26,7 +26,8 @@ function _tnLoadSaved() {
   const s = appState.tanach || {};
   const b = tanachBook(s.book) || tanachBook(_TN_DEFAULTS.book);
   _tn = {
-    mode: ['daily', 'books', 'search'].includes(s.mode) ? s.mode : 'daily',
+    mode: ['daily', 'seq', 'books', 'search'].includes(s.mode) ? s.mode : 'daily',
+    seq: Math.min(Math.max(parseInt(s.seq) || 1, 1), TANACH_TOTAL_CHAPTERS),
     book: b.en, ch: tanachChapterBounds(b, s.ch),
     view: s.view === 'book' ? 'book' : 'chapter',
     comms: Array.isArray(s.comms) ? s.comms.filter(id => tanachComm(id)) : [],
@@ -184,6 +185,7 @@ function _tnFocusVerse(v, flash) {
 // the chapter on screen: {b: book index, ch}
 function _tnMainBook() {
   if (_tn.mode === 'daily') return _tnDaily ? { b: _tnDaily.b, ch: _tnDaily.ch } : null;
+  if (_tn.mode === 'seq') return tanachFromPosition(_tn.seq);
   const b = _tnBook(); return b ? { b: b.idx, ch: _tn.ch } : null;
 }
 
@@ -234,6 +236,7 @@ function _tnFindHtml() {
 function _tnRenderUi() {
   const ui = _tnEl('tn-ui'); if (!ui) return;
   _tnEl('tn-m-daily')?.classList.toggle('active', _tn.mode === 'daily');
+  _tnEl('tn-m-seq')?.classList.toggle('active', _tn.mode === 'seq');
   _tnEl('tn-m-books')?.classList.toggle('active', _tn.mode === 'books');
   _tnEl('tn-m-search')?.classList.toggle('active', _tn.mode === 'search');
   const mb = _tnMainBook();
@@ -244,6 +247,7 @@ function _tnRenderUi() {
     ui.innerHTML = _tnControlsHtml(b, ch) + `<div class="tn-ctl"><button class="rb-btn" style="max-width:none" onclick="tnOpenInBooks()">📚 פתח את ${escapeHtml(b.he)} כולו</button></div>` + _tnFindHtml();
     return;
   }
+  if (_tn.mode === 'seq') { ui.innerHTML = _tnSeqUiHtml(b, ch); return; }
   const opt = (s, sel) => TANACH_BOOKS.filter(x => x.sec === s.id).map(x => `<option value="${x.idx}" ${x.idx === sel ? 'selected' : ''}>${escapeHtml(x.he)}</option>`).join('');
   const dc = _tnDoneCount(b), prev = tanachNeighbor(b.idx, ch, -1), next = tanachNeighbor(b.idx, ch, 1);
   const lbl = nb => !nb ? '' : (nb.b === b.idx ? `פרק ${nb.ch}` : `${TANACH_BOOKS[nb.b].he} פרק ${nb.ch}`);
@@ -265,6 +269,12 @@ function _tnRenderUi() {
 function _tnRenderBottom() {
   const bot = _tnEl('tn-bottom'); if (!bot) return;
   const mb = _tnMainBook();
+  if (mb && _tn.mode === 'seq') {
+    bot.innerHTML = `<div class="rb-navrow"><button class="rb-btn" ${_tn.seq > 1 ? '' : 'disabled'} onclick="tnSeqStep(-1)">${_tn.seq > 1 ? '→ הקודם' : ''}</button>
+      <button class="rb-btn rb-btn-gold" onclick="tnSeqDone()">✓ סמן כנלמד והמשך לפרק הבא</button>
+      <button class="rb-btn" ${_tn.seq < TANACH_TOTAL_CHAPTERS ? '' : 'disabled'} onclick="tnSeqStep(1)">${_tn.seq < TANACH_TOTAL_CHAPTERS ? 'דלג ←' : ''}</button></div>`;
+    return;
+  }
   if (!mb || _tn.mode !== 'books' || _tn.view !== 'chapter') { bot.innerHTML = ''; return; }
   const prev = tanachNeighbor(mb.b, mb.ch, -1), next = tanachNeighbor(mb.b, mb.ch, 1);
   const lbl = nb => (nb.b === mb.b ? `פרק ${nb.ch}` : `${TANACH_BOOKS[nb.b].he} פרק ${nb.ch}`);
@@ -275,14 +285,14 @@ function _tnRenderBottom() {
 function _tnRenderHeader() {
   const sub = _tnEl('tn-subtitle'), title = _tnEl('tn-title');
   const mb = _tnMainBook();
-  if (title) title.textContent = _tn.mode === 'daily' ? 'תנ"ך יומי' : _tn.mode === 'search' ? 'חיפוש בתנ"ך' : 'תנ"ך';
+  if (title) title.textContent = _tn.mode === 'daily' ? 'תנ"ך יומי (929)' : _tn.mode === 'seq' ? 'מסלול לימוד אישי' : _tn.mode === 'search' ? 'חיפוש בתנ"ך' : 'תנ"ך';
   if (!sub) return;
   if (_tn.mode === 'search') { sub.textContent = 'חיפוש טקסט מלא בכל ספרי התנ"ך'; const d = _tnEl('done-tanach'); if (d) d.innerHTML = ''; return; }
   if (!mb) { sub.textContent = 'טוען...'; return; }
   const b = tanachBook(mb.b);
   sub.textContent = _tn.mode === 'books' && _tn.view === 'book' ? `${b.he} · הספר כולו` : `${b.he} · פרק ${toGematria(mb.ch)} (${tanachPosition(b, mb.ch)} מתוך ${TANACH_TOTAL_CHAPTERS})`;
   const d = _tnEl('done-tanach');
-  if (_tn.mode === 'books' && _tn.view === 'book') { if (d) d.innerHTML = ''; } else updateDoneButton('tanach', tanachDoneKey(b, mb.ch));
+  if (_tn.mode === 'books' && _tn.view === 'book') { if (d) d.innerHTML = ''; } else updateDoneButton('tanach', _tn.mode === 'seq' ? _tnSeqKey(b, mb.ch) : tanachDoneKey(b, mb.ch));
 }
 
 // ── Mode / entry point ──────────────────────────────────────────────────
@@ -291,6 +301,7 @@ async function _tnRender() {
   _tnRenderHeader(); _tnRenderUi(); _tnRenderBottom();
   if (_tn.mode === 'search') { _tnRenderSearchResults(); return; }
   if (_tn.mode === 'daily') return _tnLoadDaily(token);
+  if (_tn.mode === 'seq') { const p = tanachFromPosition(_tn.seq); return _tnShowChapter(tanachBook(p.b), p.ch, token); }
   const b = _tnBook();
   if (_tn.view === 'book') return _tnShowBook(b, token);
   return _tnShowChapter(b, _tn.ch, token, _tnPendingVerse.take());
@@ -326,9 +337,27 @@ function loadTanachTab() {                           // entry point (js/app.js l
   return _tnRender();
 }
 function setTanachMode(mode) {
-  if (!['daily', 'books', 'search'].includes(mode)) return;
+  if (!['daily', 'seq', 'books', 'search'].includes(mode)) return;
   if (mode === 'books' && _tn.mode === 'daily' && _tnDaily) { _tn.book = tanachBook(_tnDaily.b).en; _tn.ch = _tnDaily.ch; }
   _tn.mode = mode; _tnSave(); return _tnRender();
+}
+// ── Personal track: one chapter after the other, its own "learned" marks, independent of the 929 calendar ──
+const _tnSeqKey = (b, ch) => 'seq_' + tanachDoneKey(b, ch);
+function _tnSeqDoneCount() { let c = 0; for (let p = 1; p <= TANACH_TOTAL_CHAPTERS; p++) { const x = tanachFromPosition(p); if (appState['done_tanach_' + _tnSeqKey(TANACH_BOOKS[x.b], x.ch)]) c++; } return c; }
+function _tnSeqUiHtml(b, ch) {
+  const opt = s => TANACH_BOOKS.filter(x => x.sec === s.id).map(x => `<option value="${x.idx}" ${x.idx === b.idx ? 'selected' : ''}>${escapeHtml(x.he)}</option>`).join('');
+  const chs = Array.from({ length: b.ch.length }, (_, i) => `<option value="${i + 1}" ${i + 1 === ch ? 'selected' : ''}>פרק ${toGematria(i + 1)}</option>`).join('');
+  return `<div class="tn-prog">המסלול האישי: מתקדמים לפרק הבא רק אחרי שמסמנים "נלמד" · נלמדו ${_tnSeqDoneCount()} מתוך ${TANACH_TOTAL_CHAPTERS}</div>
+    <div class="rb-selects"><select id="tn-sq-book" class="rb-select" onchange="tnSeqJump(this.value, 1)" aria-label="ספר">${TANACH_SECTIONS.map(s => `<optgroup label="${s.he}">${opt(s)}</optgroup>`).join('')}</select>
+      <select id="tn-sq-ch" class="rb-select" onchange="tnSeqJump(document.getElementById('tn-sq-book').value, this.value)" aria-label="פרק">${chs}</select></div>
+    ${_tnControlsHtml(b, ch)}${_tnFindHtml()}`;
+}
+function tnSeqJump(bIdx, ch) { const b = tanachBook(parseInt(bIdx)); if (!b) return; _tn.seq = tanachPosition(b, tanachChapterBounds(b, ch)); _tnSave(); return _tnRender(); }
+function tnSeqStep(d) { _tn.seq = Math.min(Math.max(_tn.seq + d, 1), TANACH_TOTAL_CHAPTERS); _tnSave(); return _tnRender(); }
+function tnSeqDone() {
+  const p = tanachFromPosition(_tn.seq), k = _tnSeqKey(TANACH_BOOKS[p.b], p.ch);
+  if (!appState['done_tanach_' + k]) toggleDone('tanach', k);
+  return tnSeqStep(1);
 }
 function tnOpenInBooks() { return setTanachMode('books'); }
 function tnOpen(bIdx, ch, view, verse) {
@@ -476,11 +505,13 @@ function tnOpenResult(i) { const r = _tnS.results[i]; if (r) tnOpen(r.b, r.ch, '
 function tnCapture() {
   const mb = _tnMainBook();
   if (_tn.mode === 'search' || !mb) return null;
+  if (_tn.mode === 'seq') return { mode: 'seq', pos: _tn.seq };
   return _tn.mode === 'daily'
     ? { mode: 'daily', date: typeof _bmDateStr === 'function' ? _bmDateStr() : '', book: tanachBook(mb.b).en, ch: mb.ch }
     : { mode: 'books', book: _tn.book, ch: _tn.ch, view: _tn.view };
 }
 async function tnRestore(s) {
+  if (s.mode === 'seq') { _tn.mode = 'seq'; const q = tanachFromPosition(s.pos); _tn.seq = tanachPosition(TANACH_BOOKS[q.b], q.ch); _tnSave(); loaded['tanach'] = true; return _tnRender(); }
   if (s.mode === 'daily') { if (typeof _bmGoDate === 'function') _bmGoDate(s.date); _tn.mode = 'daily'; _tnSave(); loaded['tanach'] = true; return _tnRender(); }
   const b = tanachBook(s.book); if (!b) return;
   loaded['tanach'] = true; return tnOpen(b.idx, s.ch, s.view === 'book' ? 'book' : 'chapter');

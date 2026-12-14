@@ -3,7 +3,7 @@
 // Env: PW=/path/to/playwright, CHROME=/opt/pw-browsers/chromium, V=<app version>
 const { chromium } = require(process.env.PW || '/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), vm = require('vm');
-const V = process.env.V || '5.148';
+const V = process.env.V || '5.149';
 const URL = 'http://127.0.0.1:8791/index.html';
 let n = 0, f = 0;
 const ok = (d, c, x) => { n++; if (c) console.log('OK:', d); else { f++; console.log('FAIL:', d, x !== undefined ? JSON.stringify(x) : ''); } };
@@ -96,6 +96,20 @@ const commEn = en => COMMS.find(c => c.en === en);
     ok(T + 'turning off the LAST commentary leaves none (it does not snap back to the default)', await wait(page, () => document.querySelectorAll('#tn-content .tn-c').length === 0) && await page.evaluate(() => _tnActive(tanachBook('Isaiah')).length === 0));
     await page.evaluate(() => tnToggleComm('steinsaltz'));
     ok(T + 'Steinsaltz (one string per verse) is placed on every verse', await wait(page, () => document.querySelectorAll('#tn-content .tn-v .tn-c').length === 26));
+
+    // ── personal sequential track (independent of the 929 calendar, own "learned" marks) ──
+    ok(T + 'the daily tab says (929) in its name', /929/.test(await txt(page, '#tn-m-daily')) && /929/.test(await txt(page, '#tn-title')));
+    await page.click('#tn-m-seq'); await page.waitForTimeout(600);
+    ok(T + 'personal track starts at Genesis 1 and says it moves on only after "learned"', await wait(page, () => document.querySelectorAll('#tn-content .tn-v').length === 31) && /בראשית/.test(await txt(page, '#tn-subtitle')) && /רק אחרי/.test(await txt(page, '#tn-ui')));
+    await page.click('#tn-bottom .rb-btn-gold'); await page.waitForTimeout(700);
+    ok(T + '"learned and continue" marks Genesis 1 with its OWN key (not the books-mode/929 one) and shows chapter 2', await page.evaluate(() => appState.done_tanach_seq_Genesis_1 === true && !appState.done_tanach_Genesis_1 && _tn.seq === 2) && await wait(page, () => document.querySelectorAll('#tn-content .tn-v').length === 25));
+    await page.evaluate(() => tnSeqJump(tanachBook('Ruth').idx, 3)); await page.waitForTimeout(500);
+    ok(T + 'jumping sets the starting point (Ruth 3 = position 3+? in the 929 order)', await page.evaluate(() => _tn.seq === tanachPosition(tanachBook('Ruth'), 3)) && await wait(page, () => /רות/.test(document.getElementById('tn-subtitle').textContent)));
+    const cap0 = await page.evaluate(() => BM_ADAPTERS.tanach.capture());
+    ok(T + 'bookmark captures the track position', cap0 && cap0.mode === 'seq' && cap0.pos === await page.evaluate(() => _tn.seq), cap0);
+    await page.reload(); await page.waitForTimeout(2000); await page.evaluate(() => showTab('tanach')); await page.waitForTimeout(1200);
+    ok(T + 'the position survives a reload', await page.evaluate(() => _tn.mode === 'seq' && _tn.seq === tanachPosition(tanachBook('Ruth'), 3)));
+    await page.click('#tn-m-daily'); await page.waitForTimeout(700);
 
     // ── find in chapter ──
     await page.fill('#tn-find', 'פסוק 5'); await page.waitForTimeout(300);

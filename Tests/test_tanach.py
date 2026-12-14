@@ -15,7 +15,7 @@ ROOT = Path(__file__).parent.parent
 NODE = r"""
 const fs = require('fs'), vm = require('vm');
 const ctx = { console }; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync('js/tanach-data.js','utf8') + ';this.T={TANACH_BOOKS,TANACH_COMMENTARIES,TANACH_SECTIONS,TANACH_ARAMAIC,TANACH_ARAMAIC_VERSION,TANACH_RASHI_ATTRIBUTED,TANACH_TOTAL_CHAPTERS,TANACH_ALIASES,tanachBook,tanachRef,tanachCommRef,tanachIntroRef,tanachDoneKey,tanachPosition,tanachNeighbor,tanachPickComms,tanachCommLabel,tanachIntros,tanachAramaic,tanachParseRef,tanachCleanVerse,tanachCleanComm,tanachAlignComm,tanachV3Verses,tanachScopePath,tanachSearchBody,tanachSearchHits};', ctx);
+vm.runInContext(fs.readFileSync('js/tanach-data.js','utf8') + ';this.T={TANACH_BOOKS,TANACH_COMMENTARIES,TANACH_SECTIONS,TANACH_ARAMAIC,TANACH_ARAMAIC_VERSION,TANACH_RASHI_ATTRIBUTED,TANACH_TOTAL_CHAPTERS,TANACH_ALIASES,tanachBook,tanachRef,tanachCommRef,tanachIntroRef,tanachDoneKey,tanachPosition,tanachNeighbor,tanachFromPosition,tanachPickComms,tanachCommLabel,tanachIntros,tanachAramaic,tanachParseRef,tanachCleanVerse,tanachCleanComm,tanachAlignComm,tanachV3Verses,tanachScopePath,tanachSearchBody,tanachSearchHits};', ctx);
 const T = ctx.T, out = {};
 const B = T.TANACH_BOOKS;
 out.books = B.map(b => [b.en, b.he, b.sec, b.ch.length, b.ch.reduce((a, x) => a + x, 0), b.c, b.slug, b.idx]);
@@ -28,6 +28,7 @@ out.refs = [T.tanachRef(g('Isaiah'), 3), T.tanachCommRef('rashi', g('Isaiah'), 3
 out.lookup = [g(0).en, g('I Kings').idx, g('II_Kings').en, g('Nope'), g(99)];
 out.pos = [T.tanachPosition(g('Genesis'), 1), T.tanachPosition(g('Exodus'), 1), T.tanachPosition(g('II Chronicles'), 36), T.tanachPosition(g('Isaiah'), 3)];
 const nb = (b, c, d) => T.tanachNeighbor(g(b).idx, c, d);
+out.fp = [1, 50, 51, 337, 929, 0, 5000, 'x'].map(T.tanachFromPosition);
 out.nb = [nb('Genesis', 1, -1), nb('Genesis', 50, 1), nb('Exodus', 1, -1), nb('Malachi', 3, 1), nb('Psalms', 1, -1), nb('II Chronicles', 36, 1), nb('Isaiah', 5, 1), nb('Isaiah', 5, -1), nb('Obadiah', 1, 1), nb('Jonah', 1, -1)];
 out.pick = [T.tanachPickComms(g('Isaiah'), []), T.tanachPickComms(g('Genesis'), ['steinsaltz', 'radak']), T.tanachPickComms(g('Ruth'), ['metzudat_david']), T.tanachPickComms(g('Genesis'), ['nope']), T.tanachPickComms(g('Obadiah'), ['ramban'])];
 out.labels = [T.tanachCommLabel('rashi', g('Ezra')), T.tanachCommLabel('rashi', g('Isaiah')), T.tanachCommLabel('ibn_ezra', g('Ezra'))];
@@ -113,6 +114,7 @@ def run() -> TestSuite:
     s.check('neighbours: none before Genesis 1 / after II Chronicles 36; across books both ways (Torah→Torah, Malachi→Psalms, Psalms→Malachi)',
             nb[0] is None and nb[5] is None and nb[1] == {'b': 1, 'ch': 1} and nb[2] == {'b': 0, 'ch': 50} and nb[3] == {'b': 26, 'ch': 1} and nb[4] == {'b': 25, 'ch': 3}, nb)
     s.check('neighbours inside a book; one-chapter books (Obadiah) step to the next book, and back', nb[6] == {'b': 11, 'ch': 6} and nb[7] == {'b': 11, 'ch': 4} and nb[8] == {'b': verses['Jonah'][7], 'ch': 1} and nb[9] == {'b': verses['Obadiah'][7], 'ch': 1}, nb)
+    s.check('position → chapter (929 order, clamped, inverse of tanachPosition)', d['fp'] == [{'b': 0, 'ch': 1}, {'b': 0, 'ch': 50}, {'b': 1, 'ch': 1}, {'b': 11, 'ch': 3}, {'b': 38, 'ch': 36}, {'b': 0, 'ch': 1}, {'b': 38, 'ch': 36}, {'b': 0, 'ch': 1}], d['fp'])
     p = d['pick']
     s.check('default commentary: Rashi, else Metzudat David, else Steinsaltz; a saved choice is kept only where it exists (Ruth has no Metzudat → default); nothing valid → default',
             p == [['rashi'], ['steinsaltz', 'radak'], ['rashi'], ['rashi'], ['rashi']], p)
