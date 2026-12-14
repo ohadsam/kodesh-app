@@ -1,0 +1,21 @@
+# Live check of everything the "תנ״ך" tab takes from Sefaria (Tests/test_api_tanach.py) + the offline suites of the tab.
+# Runs on every push that touches the tab/its data, weekly (Sefaria data can change under us), and on demand.
+name: tanach-api-check
+on:
+  push:
+    branches: [main, claude/tanakh-probe]
+    paths: ['js/tanach*.js', 'Tests/test_tanach.py', 'Tests/test_api_tanach.py', '.github/workflows/tanach-api-check.yml']
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - name: Offline checks (data tables + pure helpers)
+        run: python3 Tests/test_tanach.py
+      - name: Live Sefaria check (every chapter, every commentary, intros, Aramaic, search, 929 calendar)
+        run: python3 Tests/test_api_tanach.py --full
