@@ -912,3 +912,15 @@ mark.rb-hit.rb-hit-on { background: var(--gold); color: #000; }
 .tk-jrow.on { background: rgba(201,165,74,.16); }
 .tk-jrow.off { opacity: .4; cursor: default; }
 .tk-jempty { padding: 10px; text-align: center; color: var(--muted); font-size: 12px; }
+
+/* ── Illustrated icons (v5.150): tab/bottom-nav icons, splash, done check ── */
+.tab .icon, .bnav-btn .bicon { line-height: 0; }
+.tab .tab-icon { width: 26px; height: 26px; margin-bottom: 2px; }
+.bnav-btn .tab-icon { width: 28px; height: 28px; }
+.tab-icon { vertical-align: middle; transform-origin: center; transition: filter .2s; }
+.tab:not(.active) .tab-icon, .bnav-btn:not(.active) .tab-icon { filter: saturate(.7) opacity(.82); }
+.active .tab-icon, .tab-icon:hover { animation: itim-lift .6s ease-out; }
+@keyframes itim-lift { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 3px #c9a54a); } }
+#splash .splash-ring { display: block; }
+.done-ico { width: 18px; height: 18px; vertical-align: -4px; margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .tab-icon { animation: none !important; transition: none !important; } }

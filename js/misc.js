@@ -7,7 +7,7 @@ function updateDoneButton(section, key) {
   const doneKey = `done_${section}_${key}`;
   const isDone = appState[doneKey];
   el.innerHTML = `<button class="done-btn ${isDone?'done':''}" onclick="toggleDone('${section}','${key}')">
-    ${isDone ? '✅ נלמד' : '◯ סמן כנלמד'}
+    ${isDone ? '<img class="done-ico" src="icons/done.svg" alt=""> נלמד' : '◯ סמן כנלמד'}
   </button>`;
 }
 

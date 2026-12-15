@@ -71,6 +71,7 @@ js/calendar.js      → Hebrew dates, zmanim, events
 js/content.js       → Parasha, Daf Yomi, Mishna, Rambam
 js/tehilim.js       → Tehilim by day
 js/tanach-data.js + js/tanach.js → תנ״ך tab (loads after rambam-books.js)
+icons/             → app icons (PNG any/maskable, favicons, apple-touch), logo-animated/splash-animated SVG, tab-*.svg (18), done/bookmark/spinner/play-ripple SVG
 js/tikkun.js        → תיקון קוראים view (Torah-scroll font + layers) + js/taamim-data.js
 js/search.js        → Global search (🔍 top bar) + js/search-data.js vocabulary
 js/autoscroll.js    → Auto-scroll: ▶ button on long pages + toolbar (init from init.js, hook in showTab)
