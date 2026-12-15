@@ -924,3 +924,6 @@ mark.rb-hit.rb-hit-on { background: var(--gold); color: #000; }
 #splash .splash-ring { display: block; }
 .done-ico { width: 18px; height: 18px; vertical-align: -4px; margin-left: 4px; }
 @media (prefers-reduced-motion: reduce) { .tab-icon { animation: none !important; transition: none !important; } }
+.card-title .emoji .ci { width: 26px; height: 26px; vertical-align: middle; }
+.card-title .emoji, .sr-icon { line-height: 1; }
+.sr-icon .ci { width: 22px; height: 22px; vertical-align: middle; }

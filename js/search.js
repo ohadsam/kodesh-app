@@ -734,7 +734,7 @@ function _srRender() {
   const P = srParse(q);
   box.innerHTML = _srResults.map((r, i) =>
     `<div class="sr-row${i === 0 ? ' sr-top' : ''}${i === _srActive ? ' sr-active' : ''}" role="option" data-sr-i="${i}" id="sr-opt-${i}">
-       <span class="sr-icon" aria-hidden="true">${r.icon || '•'}</span>
+       <span class="sr-icon" aria-hidden="true">${typeof itimIconHtml === 'function' ? itimIconHtml(r.icon || '•', 20) : (r.icon || '•')}</span>
        <span class="sr-text"><span class="sr-title">${srHighlight(r.title, P.words)}</span>${r.sub ? `<span class="sr-sub">${srHighlight(r.sub, P.words)}</span>` : ''}</span>
        <span class="sr-tag">${escapeHtml(r.tag || '')}</span>
        <span class="sr-go" aria-hidden="true">‹</span>

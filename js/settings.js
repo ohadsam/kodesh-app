@@ -21,6 +21,13 @@ const ALL_TABS = [
   { id: 'network',  label: '🌐 קריאות רשת',   defaultHidden: true },
 ];
 
+// emoji used as a tab's mark in text → the illustrated icon file (icons/tab-<name>.svg); unknown emoji stay as text
+const ITIM_EMOJI_ICON = { '📅': 'calendar', '⏰': 'calendar', '📕': 'siddur', '📖': 'halacha', '🗣': 'lashon', '🙏': 'tehilim', '📚': 'daf-yomi', '⚖️': 'mishna', '✡️': '929', '📘': 'tanakh', '📗': 'rambam', '📜': 'parasha', '✉️': 'igeret', '🤲': 'tefilot', '✨': 'brachot', '🕊': 'emuna', '🔯': 'emuna', '🧭': 'qibla', '🐛': 'logs', '🌐': 'network' };
+function itimIconHtml(emoji, px) {
+  const f = ITIM_EMOJI_ICON[emoji]; px = px || 22;
+  return f ? `<img class="tab-icon ci" src="icons/tab-${f}.svg" alt="" width="${px}" height="${px}">` : emoji;
+}
+
 function getTabVisibility() {
   // default: all visible
   return appState.tabVisibility || {};
@@ -71,7 +78,7 @@ function renderTabVisibilityRows() {
       ? ` <span class="beta-badge">BETA</span>` : '';
     return `<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0">
       <label style="font-size:13px;color:${(tab.fixed||isAutoNow) ? 'var(--muted)' : 'var(--cream)'}">
-        ${tab.label}${autoNote}${betaNote}
+        ${(m => m ? itimIconHtml(m[1], 22) + ' ' + m[2] : tab.label)(tab.label.match(/^(\S+)\s+(.*)$/))}${autoNote}${betaNote}
       </label>
       <label class="toggle" style="opacity:${(tab.fixed||isAutoNow) ? 0.4 : 1}">
         <input type="checkbox" ${checked ? 'checked' : ''} ${disabled}

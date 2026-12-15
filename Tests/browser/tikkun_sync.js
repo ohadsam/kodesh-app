@@ -1,7 +1,7 @@
 // REAL <audio> (no stub) in headless Chromium: does the chosen speed survive a clip change, and does the follow-along
 // scroll stay on the reading point at 0.5× / 1× / 2×?   (node Tests/browser/tikkun_sync.js; server on :8791)
 const { chromium } = require(process.env.PW || '/opt/node22/lib/node_modules/playwright');
-const V = process.env.V || '5.150';
+const V = process.env.V || '5.151';
 let n = 0, f = 0;
 const ok = (d, c, x) => { n++; if (c) console.log('OK:', d); else { f++; console.log('FAIL:', d, x !== undefined ? JSON.stringify(x) : ''); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
